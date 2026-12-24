@@ -1,0 +1,12 @@
+
+{
+  "name": "FRIENDVERSE",
+  "short_name": "Friendverse",
+  "description": "Private community for friends",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#075e54",
+  "icons": []
+}
