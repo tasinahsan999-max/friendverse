@@ -1,0 +1,823 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#075e54">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075e54">
+<title>FRIENDVERSE</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f0f2f5;
+  color: #182b2a;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.auth-screen {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: linear-gradient(145deg,#075e54,#0b8b78);
+}
+
+.auth-box {
+  background: white;
+  width: 100%;
+  max-width: 410px;
+  padding: 30px 23px;
+  border-radius: 22px;
+  text-align: center;
+  box-shadow: 0 15px 45px #003d3540;
+}
+
+.logo-circle, .mini-logo {
+  background: #075e54;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.logo-circle {
+  height: 65px;
+  width: 65px;
+  border-radius: 22px;
+  font-size: 32px;
+  margin: 0 auto 15px;
+}
+
+.auth-box h1 {
+  font-size: 25px;
+  letter-spacing: 2px;
+}
+
+.muted {
+  color: #87918f;
+}
+
+.auth-box > .muted {
+  margin: 9px 0 25px;
+}
+
+.auth-tabs {
+  display: flex;
+  background: #edf3f1;
+  padding: 5px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.tab {
+  flex: 1;
+  padding: 12px;
+  border-radius: 9px;
+  background: transparent;
+  color: #64716e;
+  font-weight: bold;
+}
+
+.tab.active {
+  background: #075e54;
+  color: white;
+}
+
+.auth-box input,
+.create-box input,
+.settings-card input,
+.search-wrap input,
+.composer input,
+.group-tools select,
+.create-box textarea {
+  width: 100%;
+  border: 1px solid #e0e8e5;
+  background: #f7faf9;
+  padding: 14px;
+  border-radius: 11px;
+  outline: none;
+  margin-bottom: 12px;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: #078577 !important;
+}
+
+.main-btn {
+  background: #087c6e;
+  color: white;
+  padding: 13px 16px;
+  border-radius: 11px;
+  width: 100%;
+  font-weight: bold;
+  transition: .2s;
+}
+
+.main-btn:active {
+  transform: scale(.98);
+}
+
+.notice {
+  color: #d15c42;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.app-screen {
+  min-height: 100vh;
+  max-width: 650px;
+  margin: auto;
+  background: #fff;
+  position: relative;
+  padding-bottom: 75px;
+  box-shadow: 0 0 30px #00000008;
+}
+
+.top-header {
+  height: 68px;
+  background: #075e54;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.mini-logo {
+  height: 39px;
+  width: 39px;
+  border-radius: 13px;
+  background: #ffffff25;
+  font-size: 20px;
+}
+
+.brand strong {
+  display: block;
+  letter-spacing: 1px;
+}
+
+.brand small {
+  display: block;
+  font-size: 11px;
+  opacity: .75;
+  margin-top: 3px;
+}
+
+.header-action {
+  background: #ffffff20;
+  color: white;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+
+.main-area {
+  padding: 19px 16px;
+}
+
+.page-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.page-title h1 {
+  font-size: 25px;
+  color: #172e2b;
+}
+
+.page-title p {
+  color: #899591;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.round-action {
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: #e8f4f1;
+  color: #087c6e;
+  font-size: 21px;
+}
+
+.search-wrap {
+  display: flex;
+  align-items: center;
+  background: #f0f5f3;
+  padding: 0 13px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  color: #82918d;
+}
+
+.search-wrap input {
+  border: none;
+  background: transparent;
+  margin: 0;
+}
+
+.list-area {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.contact-row, .member-row, .group-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  background: white;
+  border: 1px solid #edf1ef;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.contact-row:active, .member-row:active {
+  background: #f0f8f5;
+}
+
+.avatar {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #d9eee8;
+  color: #087c6e;
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.contact-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-info strong {
+  display: block;
+  font-size: 14px;
+}
+
+.contact-info small {
+  display: block;
+  color: #929c99;
+  margin-top: 5px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.contact-meta {
+  color: #078577;
+  font-size: 12px;
+}
+
+.empty-state {
+  text-align: center;
+  color: #929c99;
+  padding: 35px 15px;
+  font-size: 14px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 650px;
+  height: 68px;
+  background: white;
+  border-top: 1px solid #e9efec;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 20;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-item {
+  flex: 1;
+  height: 100%;
+  background: transparent;
+  color: #8b9692;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+
+.nav-item span {
+  font-size: 21px;
+}
+
+.nav-item small {
+  font-size: 10px;
+}
+
+.nav-item.active {
+  color: #087c6e;
+  font-weight: bold;
+}
+
+.room-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 0 17px;
+  border-bottom: 1px solid #edf1ef;
+}
+
+.back-button {
+  background: transparent;
+  font-size: 32px;
+  color: #087c6e;
+  width: 28px;
+}
+
+.room-person {
+  flex: 1;
+}
+
+.room-person strong {
+  display: block;
+}
+
+.room-person small {
+  display: block;
+  font-size: 11px;
+  color: #929c99;
+  margin-top: 4px;
+}
+
+.message-area {
+  min-height: 48vh;
+  max-height: 62vh;
+  overflow-y: auto;
+  padding: 16px 4px;
+  background: #f5f8f6;
+  border-radius: 13px;
+  margin: 12px 0;
+}
+
+.composer {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  background: #f0f5f3;
+  border-radius: 30px;
+  padding: 6px 8px 6px 15px;
+}
+
+.composer input {
+  border: none;
+  background: transparent;
+  margin: 0;
+  flex: 1;
+}
+
+.composer button {
+  background: #087c6e;
+  color: white;
+  height: 42px;
+  width: 42px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.create-box, .settings-card, .info-card {
+  background: white;
+  border: 1px solid #e9efec;
+  border-radius: 16px;
+  padding: 17px;
+  margin-bottom: 18px;
+}
+
+.create-box h3, .settings-card h3 {
+  margin-bottom: 14px;
+  font-size: 16px;
+}
+
+.create-box textarea {
+  min-height: 95px;
+  resize: vertical;
+}
+
+.subheading {
+  font-size: 16px;
+  margin: 20px 0 13px;
+}
+
+.group-avatar {
+  background: #e6e1f5;
+  color: #6953a0;
+}
+
+.group-tools {
+  background: #f0f6f3;
+  border-radius: 13px;
+  padding: 13px;
+  margin-top: 12px;
+}
+
+.outline-btn {
+  padding: 11px 15px;
+  border: 1px solid #087c6e;
+  background: transparent;
+  color: #087c6e;
+  border-radius: 10px;
+}
+
+.feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.info-card {
+  text-align: center;
+  padding: 28px 20px;
+}
+
+.info-icon {
+  font-size: 38px;
+  color: #087c6e;
+  margin-bottom: 12px;
+}
+
+.info-card p {
+  color: #84908c;
+  font-size: 13px;
+  margin: 10px 0 20px;
+}
+
+.profile-card {
+  background: linear-gradient(140deg,#075e54,#0b8b78);
+  color: white;
+  padding: 27px 15px;
+  border-radius: 17px;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.profile-avatar {
+  width: 68px;
+  height: 68px;
+  background: #ffffff25;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 12px;
+  font-size: 27px;
+  font-weight: bold;
+}
+
+.profile-card h2 {
+  font-size: 20px;
+}
+
+.profile-card p {
+  color: #d6e8e3;
+  margin: 6px 0 12px;
+  font-size: 13px;
+}
+
+.role-chip {
+  background: #ffffff25;
+  padding: 5px 13px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.settings-card label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 8px;
+  color: #687571;
+}
+
+.logout-btn {
+  width: 100%;
+  background: #fff0ee;
+  color: #c34e40;
+  padding: 14px;
+  border-radius: 12px;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+.status-page {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.status-symbol {
+  font-size: 48px;
+  margin-bottom: 18px;
+}
+
+.status-page h2 {
+  margin-bottom: 12px;
+}
+
+.status-page p {
+  color: #87918f;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 85px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #172e2b;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 10px;
+  z-index: 100;
+  font-size: 13px;
+  display: none;
+  max-width: 90%;
+}
+
+@media (min-width: 650px) {
+  .app-screen {
+    min-height: 100vh;
+  }
+  .main-area {
+    padding: 24px;
+  }
+}
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-box">
+    <div class="logo-circle">F</div>
+    <h1>FRIENDVERSE</h1>
+    <p class="muted">Your private world. Your people.</p>
+
+    <div class="auth-tabs">
+      <button id="loginTab" class="tab active" onclick="showAuth('login')">Login</button>
+      <button id="registerTab" class="tab" onclick="showAuth('register')">Register</button>
+    </div>
+
+    <form id="loginForm">
+      <input id="loginEmail" type="email" placeholder="Email address" required>
+      <input id="loginPassword" type="password" placeholder="Password" required>
+      <button class="main-btn" type="submit">Login</button>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <input id="registerName" type="text" placeholder="Your name" required>
+      <input id="registerEmail" type="email" placeholder="Email address" required>
+      <input id="registerPassword" type="password" minlength="6" placeholder="Password (6+ characters)" required>
+      <button class="main-btn" type="submit">Create account</button>
+    </form>
+    <p id="authMessage" class="notice"></p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" class="app-screen hidden">
+
+<header class="top-header">
+  <div class="brand">
+    <div class="mini-logo">F</div>
+    <div>
+      <strong>FRIENDVERSE</strong>
+      <small>Private community</small>
+    </div>
+  </div>
+  <button class="header-action" onclick="openPage('profile')" title="Profile">●</button>
+</header>
+
+<main class="main-area">
+
+<section id="pendingPage" class="status-page hidden">
+  <div class="status-symbol">⌛</div>
+  <h2>Waiting for approval</h2>
+  <p>Your account is registered. An admin needs to approve it before you can enter FRIENDVERSE.</p>
+  <button class="outline-btn" onclick="logout()">Logout</button>
+</section>
+
+<section id="rejectedPage" class="status-page hidden">
+  <div class="status-symbol">!</div>
+  <h2>Access unavailable</h2>
+  <p>Your account has not been approved. Please contact the administrator.</p>
+  <button class="outline-btn" onclick="logout()">Logout</button>
+</section>
+
+<section id="approvedArea" class="hidden">
+
+<section id="chatsPage" class="page">
+  <div class="page-title">
+    <div><h1>Chats</h1><p>Stay connected with your people</p></div>
+    <button class="round-action" onclick="loadContacts()">↻</button>
+  </div>
+  <div class="search-wrap">
+    <span>⌕</span>
+    <input id="contactSearch" placeholder="Search members..." oninput="filterContacts()">
+  </div>
+  <div id="contactList" class="list-area">
+    <div class="empty-state">Loading conversations...</div>
+  </div>
+</section>
+
+<section id="chatRoomPage" class="page hidden">
+  <div class="room-header">
+    <button class="back-button" onclick="closeChat()">‹</button>
+    <div class="avatar" id="roomAvatar">F</div>
+    <div class="room-person">
+      <strong id="roomName">Friend</strong>
+      <small>FRIENDVERSE member</small>
+    </div>
+  </div>
+  <div id="privateMessages" class="message-area">
+    <div class="empty-state">Start your conversation.</div>
+  </div>
+  <form id="privateMessageForm" class="composer">
+    <input id="privateMessageInput" placeholder="Message..." autocomplete="off" required>
+    <button type="submit" aria-label="Send">➤</button>
+  </form>
+</section>
+
+<section id="groupsPage" class="page hidden">
+  <div class="page-title">
+    <div><h1>Groups</h1><p>Talk together</p></div>
+  </div>
+  <div class="create-box">
+    <h3>Create a group</h3>
+    <form id="createGroupForm">
+      <input id="groupName" placeholder="Group name" maxlength="50" required>
+      <input id="groupDescription" placeholder="Description (optional)" maxlength="150">
+      <button class="main-btn" type="submit">＋ Create group</button>
+    </form>
+  </div>
+  <h3 class="subheading">Your groups</h3>
+  <div id="groupList" class="list-area">
+    <div class="empty-state">Loading groups...</div>
+  </div>
+</section>
+
+<section id="groupRoomPage" class="page hidden">
+  <div class="room-header">
+    <button class="back-button" onclick="closeGroup()">‹</button>
+    <div class="avatar group-avatar">♧</div>
+    <div class="room-person">
+      <strong id="groupRoomName">Group</strong>
+      <small>Group conversation</small>
+    </div>
+    <button class="header-action" onclick="toggleGroupTools()">⋮</button>
+  </div>
+  <div id="groupTools" class="group-tools hidden">
+    <select id="memberToAdd">
+      <option value="">Choose approved member</option>
+    </select>
+    <button class="outline-btn" onclick="addGroupMember()">Add member</button>
+    <p id="groupToolMessage" class="notice"></p>
+  </div>
+  <div id="groupMessages" class="message-area"></div>
+  <form id="groupMessageForm" class="composer">
+    <input id="groupMessageInput" placeholder="Message group..." autocomplete="off" required>
+    <button type="submit" aria-label="Send">➤</button>
+  </form>
+</section>
+
+<section id="updatesPage" class="page hidden">
+  <div class="page-title">
+    <div><h1>Updates</h1><p>What's happening in your community?</p></div>
+  </div>
+  <div class="create-box">
+    <form id="postForm">
+      <textarea id="postText" placeholder="Share an update..." maxlength="1000" required></textarea>
+      <button class="main-btn" type="submit">Post update</button>
+    </form>
+  </div>
+  <div id="feedList" class="feed-list"></div>
+</section>
+
+<section id="communitiesPage" class="page hidden">
+  <div class="page-title">
+    <div><h1>Communities</h1><p>Your groups in one place</p></div>
+  </div>
+  <div class="info-card">
+    <div class="info-icon">♧</div>
+    <h3>Group communities</h3>
+    <p>Create or join a group to start a group conversation.</p>
+    <button class="main-btn" onclick="openPage('groups')">Explore groups</button>
+  </div>
+</section>
+
+<section id="membersPage" class="page hidden">
+  <div class="page-title">
+    <div><h1>Members</h1><p>People in your community</p></div>
+  </div>
+  <div class="search-wrap">
+    <span>⌕</span>
+    <input id="memberSearch" placeholder="Find a member..." oninput="filterMembers()">
+  </div>
+  <div id="memberList" class="list-area"></div>
+</section>
+
+<section id="profilePage" class="page hidden">
+  <div class="page-title">
+    <div><h1>Settings</h1><p>Your account and preferences</p></div>
+  </div>
+  <div class="profile-card">
+    <div class="profile-avatar" id="profileAvatar">F</div>
+    <h2 id="profileName">Friend</h2>
+    <p id="profileEmail" class="muted"></p>
+    <span id="profileRole" class="role-chip">Member</span>
+  </div>
+  <div class="settings-card">
+    <h3>Edit profile</h3>
+    <form id="profileForm">
+      <label>Display name</label>
+      <input id="editDisplayName" maxlength="40" required>
+      <button class="main-btn" type="submit">Save changes</button>
+    </form>
+  </div>
+  <div id="adminPanel" class="settings-card hidden">
+    <h3>Admin dashboard</h3>
+    <p class="muted">Review membership requests.</p>
+    <div id="pendingMembers"></div>
+  </div>
+  <button class="logout-btn" onclick="logout()">Log out</button>
+</section>
+
+</section>
+</main>
+
+<nav id="bottomNav" class="bottom-nav hidden">
+  <button class="nav-item active" data-page="chats" onclick="openPage('chats')">
+    <span>◷</span><small>Chats</small>
+  </button>
+  <button class="nav-item" data-page="updates" onclick="openPage('updates')">
+    <span>◉</span><small>Updates</small>
+  </button>
+  <button class="nav-item" data-page="communities" onclick="openPage('communities')">
+    <span>♧</span><small>Communities</small>
+  </button>
+  <button class="nav-item" data-page="members" onclick="openPage('members')">
+    <span>♙</span><small>Members</small>
+  </button>
+  <button class="nav-item" data-page="profile" onclick="openPage('profile')">
+    <span>⚙</span><small>Settings</small>
+  </button>
+</nav>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
