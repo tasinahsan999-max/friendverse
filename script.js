@@ -643,26 +643,6 @@ el("groupMessageForm").addEventListener("submit", async event => {
 });
 
 // 20. COMMUNITY POSTS
-el("postForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const text = el("postText").value.trim();
-  if (!text) return;
-
-  try {
-    await db.collection("posts").add({
-      text,
-      authorId: currentUser.uid,
-      authorName: currentProfile.displayName || "Member",
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-
-    el("postText").value = "";
-    showToast("Post published!");
-  } catch (error) {
-    showToast("Post failed: " + error.message);
-  }
-});
 
 function loadFeed() {
   if (unsubFeed) unsubFeed();
@@ -673,12 +653,19 @@ function loadFeed() {
     .onSnapshot(snapshot => {
       const container = el("feedList");
       const home = el("homeFeed");
-      container.innerHTML = "";
-      home.innerHTML = "";
+
+      if (container) container.innerHTML = "";
+      if (home) home.innerHTML = "";
 
       if (snapshot.empty) {
-        container.innerHTML = '<div class="empty-state">No updates yet. Be the first to post!</div>';
-        home.innerHTML = '<div class="empty-state">No community updates yet.</div>';
+        if (container) {
+          container.innerHTML =
+            '<div class="empty-state">No updates yet. Be the first to post!</div>';
+        }
+        if (home) {
+          home.innerHTML =
+            '<div class="empty-state">No community updates yet.</div>';
+        }
         return;
       }
 
@@ -686,6 +673,7 @@ function loadFeed() {
         const post = doc.data();
         const card = document.createElement("article");
         card.className = "post-card";
+
         card.innerHTML = `
           <div class="post-head">
             <div class="avatar">${safeText(initials(post.authorName))}</div>
@@ -697,11 +685,13 @@ function loadFeed() {
           <div class="post-text">${safeText(post.text)}</div>
           <div class="post-actions">FRIENDVERSE COMMUNITY</div>
         `;
-        container.appendChild(card);
+
+        if (container) container.appendChild(card);
       });
 
-      const firstPost = container.firstElementChild;
-      if (firstPost) home.appendChild(firstPost.cloneNode(true));
+      if (home && container && container.firstElementChild) {
+        home.appendChild(container.firstElementChild.cloneNode(true));
+      }
     }, error => {
       showToast("Feed error: " + error.message);
     });
@@ -709,6 +699,18 @@ function loadFeed() {
 
 
 // 21. MEMBERS DIRECTORY
+async function loadMembers() {
+  try {
+    const snapshot = await db.collection("users")
+      .where("status", "==", "approved")
+      .get();
+
+    memberCache = snapshot.docs.map(doc => ({
+      uid: doc.id,
+      ...doc.data()
+    }));
+
+    
 async function loadMembers() {
   try {
     const snapshot = await db.collection("users")
@@ -728,6 +730,8 @@ async function loadMembers() {
 
 function renderMembers(list) {
   const container = el("memberList");
+  if (!container) return;
+
   container.innerHTML = "";
 
   if (!list.length) {
@@ -740,7 +744,7 @@ function renderMembers(list) {
     const row = document.createElement("div");
     row.className = "contact-row";
 
-    .innerHTML = `
+    row.innerHTML = `
       <div class="avatar">${safeText(initials(person.displayName))}</div>
       <div class="contact-info">
         <strong>${safeText(person.displayName || "Friend")}</strong>
@@ -756,6 +760,19 @@ function renderMembers(list) {
     container.appendChild(row);
   });
 }
+
+function filterMembers() {
+  const input = el("memberSearch");
+  if (!input) return;
+
+  const query = input.value.toLowerCase().trim();
+
+  renderMembers(memberCache.filter(person =>
+    (person.displayName || "").toLowerCase().includes(query) ||
+    (person.email || "").toLowerCase().includes(query)
+  ));
+}
+
 
 // 22. PROFILE UPDATE
 el("profileForm").addEventListener("submit", async event => {
@@ -918,3 +935,12 @@ if ("serviceWorker" in navigator) {
       .catch(error => console.log("PWA Error:", error));
   });
 }
+// FRIENDVERSE PWA SERVICE WORKER
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("FRIENDVERSE PWA ready"))
+      .catch(error => console.error("PWA error:", error));
+  });
+}
+     
